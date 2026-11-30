@@ -1,0 +1,93 @@
+@if (confirmado) {
+  <div class="card text-center">
+    <div class="card-body">
+      <h3 class="text-success">¡Pago aprobado!</h3>
+      <p>Pedido #{{ confirmado.id }} por <strong>{{ confirmado.total | currency: 'MXN' : 'symbol-narrow' }}</strong></p>
+      <p>Estado: <span class="badge bg-success">{{ confirmado.estado }}</span></p>
+      <p>Guía de rastreo: <strong>{{ confirmado.guia }}</strong></p>
+      <a class="btn btn-primary" routerLink="/pedidos">Ver mis pedidos</a>
+    </div>
+  </div>
+} @else {
+  <h3 class="mb-3">Carrito</h3>
+
+  @if (carrito.items.length === 0) {
+    <div class="card">
+      <div class="card-body">
+        <p>Tu carrito está vacío.</p>
+        <a class="btn btn-primary" routerLink="/">Ir al catálogo</a>
+      </div>
+    </div>
+  } @else {
+    <div class="card mb-4">
+      <div class="card-body">
+        <table class="table align-middle">
+          <thead>
+            <tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th></tr>
+          </thead>
+          <tbody>
+            @for (i of carrito.items; track i.producto_id) {
+              <tr>
+                <td>{{ i.nombre }}</td>
+                <td>{{ i.precio | currency: 'MXN' : 'symbol-narrow' }}</td>
+                <td>{{ i.cantidad }}</td>
+                <td>{{ i.precio * i.cantidad | currency: 'MXN' : 'symbol-narrow' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="d-flex justify-content-between align-items-center">
+          <button class="btn btn-outline-danger btn-sm" (click)="vaciar()">Vaciar carrito</button>
+          <span class="fs-5">Subtotal: <strong>{{ carrito.total | currency: 'MXN' : 'symbol-narrow' }}</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">Envío</h5>
+            <label class="form-label">Código postal</label>
+            <div class="input-group mb-3">
+              <input class="form-control" [(ngModel)]="codigoPostal" maxlength="5" placeholder="38000">
+              <button class="btn btn-outline-primary" (click)="cotizar()" [disabled]="codigoPostal.length !== 5">Cotizar</button>
+            </div>
+            @if (envio) {
+              <p class="mb-1">Costo de envío: <strong>{{ envio.costo_envio | currency: 'MXN' : 'symbol-narrow' }}</strong></p>
+              <p class="mb-0">Tiempo estimado: {{ envio.dias_estimados }} días</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">Pago</h5>
+            <div class="mb-3">
+              <label class="form-label">Dirección de entrega</label>
+              <input class="form-control" [(ngModel)]="direccion" placeholder="Calle, número, colonia, ciudad">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Método de pago</label>
+              <select class="form-select" [(ngModel)]="metodoPago">
+                <option value="tarjeta">Tarjeta</option>
+                <option value="paypal">PayPal</option>
+                <option value="transferencia">Transferencia</option>
+              </select>
+            </div>
+            @if (envio) {
+              <p class="fs-5">Total: <strong>{{ carrito.total + envio.costo_envio | currency: 'MXN' : 'symbol-narrow' }}</strong></p>
+            }
+            <button class="btn btn-success w-100" (click)="pagar()" [disabled]="!envio || !direccion.trim() || procesando">
+              {{ procesando ? 'Procesando...' : 'Pagar y confirmar pedido' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (error) { <div class="alert alert-danger mt-3">{{ error }}</div> }
+}

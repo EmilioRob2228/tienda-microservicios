@@ -1,0 +1,72 @@
+@if (producto) {
+  <div class="card mb-4">
+    <div class="row g-0">
+      <div class="col-md-6">
+        <img [src]="producto.imagen_url" class="img-fluid rounded-start w-100 h-100" style="object-fit: cover" [alt]="producto.nombre">
+      </div>
+      <div class="col-md-6">
+        <div class="card-body">
+          <span class="badge bg-secondary mb-2">{{ producto.categoria }}</span>
+          <h3>{{ producto.nombre }}</h3>
+          <p class="estrellas">{{ estrellas(resenas.promedio) }} <small class="text-muted">{{ resenas.promedio }} ({{ resenas.total }} reseñas)</small></p>
+          <p>{{ producto.descripcion }}</p>
+          <p class="fw-bold fs-3">{{ producto.precio | currency: 'MXN' : 'symbol-narrow' }}</p>
+
+          @if (disponibles > 0) {
+            <p class="text-success">Disponibles: {{ disponibles }}</p>
+            <div class="d-flex gap-2">
+              <input type="number" class="form-control" style="max-width: 100px" min="1" [max]="disponibles" [(ngModel)]="cantidad">
+              <button class="btn btn-primary" (click)="agregar()" [disabled]="cantidad < 1 || cantidad > disponibles">Agregar al carrito</button>
+            </div>
+          } @else {
+            <p class="text-danger">Sin existencias</p>
+          }
+
+          @if (mensaje) { <div class="alert alert-success mt-3">{{ mensaje }}</div> }
+          @if (error) { <div class="alert alert-danger mt-3">{{ error }}</div> }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h5 class="card-title">Reseñas</h5>
+
+      @if (sesion.usuario) {
+        <form (ngSubmit)="comentar()" class="mb-4">
+          <div class="mb-2">
+            <label class="form-label">Calificación</label>
+            <select class="form-select" style="max-width: 160px" name="calificacion" [(ngModel)]="calificacion">
+              @for (n of [5, 4, 3, 2, 1]; track n) {
+                <option [value]="n">{{ n }} estrellas</option>
+              }
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Comentario</label>
+            <textarea class="form-control" name="comentario" rows="3" [(ngModel)]="comentario" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" [disabled]="!comentario.trim()">Publicar reseña</button>
+        </form>
+      } @else {
+        <p class="text-muted">Inicia sesión para dejar una reseña.</p>
+      }
+
+      <ul class="list-group list-group-flush">
+        @for (r of resenas.resenas; track r.id) {
+          <li class="list-group-item px-0">
+            <strong>{{ r.nombre_usuario || 'Usuario ' + r.usuario_id }}</strong>
+            <span class="estrellas ms-2">{{ estrellas(r.calificacion) }}</span>
+            <small class="text-muted ms-2">{{ r.fecha | date: 'dd/MM/yyyy' }}</small>
+            <p class="mb-0">{{ r.comentario }}</p>
+          </li>
+        } @empty {
+          <li class="list-group-item px-0 text-muted">Aún no hay reseñas.</li>
+        }
+      </ul>
+    </div>
+  </div>
+} @else if (error) {
+  <div class="alert alert-danger">{{ error }}</div>
+}

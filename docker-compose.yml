@@ -1,0 +1,158 @@
+services:
+  db-pedidos:
+    image: postgres:16-alpine
+    container_name: db-pedidos
+    environment:
+      POSTGRES_USER: tienda
+      POSTGRES_PASSWORD: tienda123
+      POSTGRES_DB: pedidos_db
+    volumes:
+      - pg-pedidos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tienda -d pedidos_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - red-tienda
+
+  db-pagos:
+    image: postgres:16-alpine
+    container_name: db-pagos
+    environment:
+      POSTGRES_USER: tienda
+      POSTGRES_PASSWORD: tienda123
+      POSTGRES_DB: pagos_db
+    volumes:
+      - pg-pagos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tienda -d pagos_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - red-tienda
+
+  db-resenas:
+    image: mongo:7
+    container_name: db-resenas
+    volumes:
+      - mongo-resenas:/data/db
+    networks:
+      - red-tienda
+
+  api-usuarios:
+    build: ./api-usuarios
+    container_name: api-usuarios
+    environment:
+      JWT_SECRET: clave-secreta-tienda
+    ports:
+      - "8001:8001"
+    networks:
+      - red-tienda
+
+  api-productos:
+    build: ./api-productos
+    container_name: api-productos
+    ports:
+      - "8002:8002"
+    networks:
+      - red-tienda
+
+  api-envios:
+    build: ./api-envios
+    container_name: api-envios
+    ports:
+      - "8003:8003"
+    networks:
+      - red-tienda
+
+  api-inventario:
+    build: ./api-inventario
+    container_name: api-inventario
+    ports:
+      - "8004:8004"
+    networks:
+      - red-tienda
+
+  api-carrito:
+    build: ./api-carrito
+    container_name: api-carrito
+    ports:
+      - "8005:8005"
+    networks:
+      - red-tienda
+
+  api-pedidos:
+    build: ./api-pedidos
+    container_name: api-pedidos
+    environment:
+      DB_HOST: db-pedidos
+      DB_NAME: pedidos_db
+      DB_USER: tienda
+      DB_PASS: tienda123
+      INVENTARIO_URL: http://api-inventario:8004
+      CARRITO_URL: http://api-carrito:8005
+      ENVIOS_URL: http://api-envios:8003
+    ports:
+      - "8006:8006"
+    depends_on:
+      db-pedidos:
+        condition: service_healthy
+    networks:
+      - red-tienda
+
+  api-pagos:
+    build: ./api-pagos
+    container_name: api-pagos
+    environment:
+      DB_URL: jdbc:postgresql://db-pagos:5432/pagos_db
+      DB_USER: tienda
+      DB_PASS: tienda123
+      PEDIDOS_URL: http://api-pedidos:8006
+    ports:
+      - "8007:8007"
+    depends_on:
+      db-pagos:
+        condition: service_healthy
+    networks:
+      - red-tienda
+
+  api-resenas:
+    build: ./api-resenas
+    container_name: api-resenas
+    environment:
+      MONGO_URL: mongodb://db-resenas:27017
+    ports:
+      - "8008:8008"
+    depends_on:
+      - db-resenas
+    networks:
+      - red-tienda
+
+  frontend-tienda:
+    build: ./frontend-tienda
+    container_name: frontend-tienda
+    ports:
+      - "4200:80"
+    depends_on:
+      - api-usuarios
+      - api-productos
+      - api-envios
+      - api-inventario
+      - api-carrito
+      - api-pedidos
+      - api-pagos
+      - api-resenas
+    networks:
+      - red-tienda
+
+networks:
+  red-tienda:
+    name: red-tienda
+    driver: bridge
+
+volumes:
+  pg-pedidos:
+  pg-pagos:
+  mongo-resenas:

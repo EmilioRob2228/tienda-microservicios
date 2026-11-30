@@ -1,0 +1,44 @@
+<h3 class="mb-3">Mis pedidos</h3>
+
+<div class="card">
+  <div class="card-body">
+    @if (pedidos.length === 0) {
+      <p class="mb-0 text-muted">Aún no tienes pedidos.</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Fecha</th>
+              <th>Productos</th>
+              <th>Total</th>
+              <th>Pedido</th>
+              <th>Pago</th>
+              <th>Guía</th>
+              <th>Envío</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of pedidos; track p.id) {
+              <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.creado_en | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>
+                  @for (i of p.productos; track i.producto_id) {
+                    <div>{{ i.cantidad }} × {{ i.nombre }}</div>
+                  }
+                </td>
+                <td>{{ p.total | currency: 'MXN' : 'symbol-narrow' }}</td>
+                <td><span class="badge" [class]="p.estado === 'pagado' ? 'bg-success' : 'bg-warning text-dark'">{{ p.estado }}</span></td>
+                <td>{{ pagos[p.id] || '...' }}</td>
+                <td>{{ p.guia || '-' }}</td>
+                <td>{{ rastreos[p.id] || '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

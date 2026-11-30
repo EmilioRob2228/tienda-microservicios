@@ -1,0 +1,36 @@
+<h3 class="mb-3">Catálogo</h3>
+
+<div class="row g-2 mb-4">
+  <div class="col-md-8">
+    <input class="form-control" placeholder="Buscar producto..." [(ngModel)]="busqueda">
+  </div>
+  <div class="col-md-4">
+    <select class="form-select" [(ngModel)]="categoria">
+      <option value="">Todas las categorías</option>
+      @for (c of categorias; track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+@if (error) { <div class="alert alert-danger">{{ error }}</div> }
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+  @for (p of filtrados; track p.id) {
+    <div class="col">
+      <div class="card h-100">
+        <img [src]="p.imagen_url" class="card-img-top" [alt]="p.nombre">
+        <div class="card-body d-flex flex-column">
+          <span class="badge bg-secondary align-self-start mb-2">{{ p.categoria }}</span>
+          <h6 class="card-title">{{ p.nombre }}</h6>
+          <p class="estrellas mb-1">{{ estrellas(promedios[p.id] || 0) }} <small class="text-muted">({{ promedios[p.id] || 0 }})</small></p>
+          <p class="fw-bold fs-5">{{ p.precio | currency: 'MXN' : 'symbol-narrow' }}</p>
+          <a class="btn btn-primary mt-auto" [routerLink]="['/producto', p.id]">Ver detalle</a>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <p class="text-muted">No hay productos que coincidan.</p>
+  }
+</div>
