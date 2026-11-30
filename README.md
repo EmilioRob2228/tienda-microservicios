@@ -107,8 +107,17 @@ Definidas en `docker-compose.yml`.
 
 ## Capturas
 
-- Catálogo
-- Detalle de producto
-- Carrito y pago
-- Mis pedidos
-- Contenedores en ejecución
+### Catálogo
+![Catálogo](docs/capturas/catalogo.png)
+
+### Detalle de producto
+![Detalle de producto](docs/capturas/detalle-producto.png)
+
+### Carrito y pago
+![Carrito y pago](docs/capturas/carrito.png)
+
+### Mis pedidos
+![Mis pedidos](docs/capturas/mis-pedidos.png)
+
+### Contenedores en ejecución
+![Contenedores en ejecución](docs/capturas/contenedores.png)
