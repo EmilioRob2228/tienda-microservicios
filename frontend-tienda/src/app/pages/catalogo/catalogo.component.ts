@@ -16,6 +16,7 @@ export class CatalogoComponent implements OnInit {
   promedios: Record<number, number> = {};
   busqueda = '';
   categoria = '';
+  orden = 'destacados';
   error = '';
 
   constructor(private api: ApiService) {}
@@ -40,9 +41,12 @@ export class CatalogoComponent implements OnInit {
 
   get filtrados() {
     const texto = this.busqueda.toLowerCase();
-    return this.productos.filter(
+    const lista = this.productos.filter(
       (p) => p.nombre.toLowerCase().includes(texto) && (!this.categoria || p.categoria === this.categoria)
     );
+    if (this.orden === 'menor') return [...lista].sort((a, b) => a.precio - b.precio);
+    if (this.orden === 'mayor') return [...lista].sort((a, b) => b.precio - a.precio);
+    return lista;
   }
 
   estrellas(promedio: number) {

@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PagoController {
 
     private static final List<String> METODOS = List.of("tarjeta", "paypal", "transferencia");
-    private static final double LIMITE_APROBACION = 50000;
+    private static final double LIMITE_APROBACION = 400000;
 
     private final PagoRepository repositorio;
     private final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();

@@ -1,4 +1,4 @@
-<h3 class="mb-3">Mis pedidos</h3>
+<h1 class="titulo-pagina mb-4">Mis pedidos</h1>
 
 <div class="card">
   <div class="card-body">
@@ -30,7 +30,7 @@
                   }
                 </td>
                 <td>{{ p.total | currency: 'MXN' : 'symbol-narrow' }}</td>
-                <td><span class="badge" [class]="p.estado === 'pagado' ? 'bg-success' : 'bg-warning text-dark'">{{ p.estado }}</span></td>
+                <td><span class="badge" [class]="p.estado === 'pagado' ? 'bg-dark' : 'bg-light text-dark border'">{{ p.estado }}</span></td>
                 <td>{{ pagos[p.id] || '...' }}</td>
                 <td>{{ p.guia || '-' }}</td>
                 <td>{{ rastreos[p.id] || '-' }}</td>

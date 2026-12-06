@@ -14,19 +14,23 @@ $db->exec("CREATE TABLE IF NOT EXISTS productos (
 
 if ((int) $db->query('SELECT COUNT(*) FROM productos')->fetchColumn() === 0) {
     $u = 'https://images.unsplash.com/photo-';
+    $c = '?w=600&h=450&fit=crop';
     $iniciales = [
-        ['Bicicleta de Ruta Carbono', 'Cuadro de fibra de carbono, grupo de 22 velocidades y frenos de disco hidráulicos.', 38999, 'Bicicletas', $u . '1532298229144-0ec0c57515c7'],
-        ['Bicicleta de Montaña R29', 'Rodada 29, suspensión delantera de 120 mm y transmisión 1x12.', 24499, 'Bicicletas', $u . '1534146789009-76ed5060ec70'],
-        ['Bicicleta Urbana Single Speed', 'Cuadro de acero, una sola velocidad y diseño ligero para ciudad.', 7999, 'Bicicletas', $u . '1576435728678-68d0fbf94e91'],
-        ['Casco de Ciclismo MIPS', 'Casco ventilado con sistema de protección MIPS y ajuste trasero.', 1899, 'Accesorios', $u . '1596731530340-64945278d9f6'],
-        ['Jersey de Ciclismo Manga Larga', 'Tela transpirable de secado rápido con tres bolsas traseras.', 1199, 'Ropa', $u . '1615387362883-bc09da7b4c0c'],
-        ['Desviador Trasero 12V', 'Desviador trasero de 12 velocidades compatible con cassettes de hasta 51 dientes.', 2799, 'Componentes', $u . '1517263975512-e1e9172f466b'],
-        ['Rueda de Aluminio 700c', 'Rin de aluminio de doble pared con maza sellada para bicicleta de ruta.', 3299, 'Componentes', $u . '1618762098304-38e6b03db348'],
-        ['Cassette 12 Velocidades', 'Cassette de 10 a 51 dientes de acero endurecido.', 1999, 'Componentes', $u . '1525104325683-eb7d21279760']
+        ['S-Works Tarmac SL8 Dura-Ace Di2', 'Cuadro FACT 12r de carbono, grupo Shimano Dura-Ace Di2 de 12 velocidades con potenciómetro y ruedas Roval Rapide CLX II.', 290000, 'Bicicletas', '/productos/s-works-tarmac-sl8.jpg'],
+        ['Canyon Speedmax CFR Di2', 'Bicicleta de triatlón y contrarreloj en carbono CFR, Shimano Dura-Ace Di2 y ruedas DT Swiss ARC 1100.', 225000, 'Bicicletas', '/productos/canyon-speedmax-cfr.jpg'],
+        ['Specialized Allez Sport', 'Cuadro de aluminio E5, horquilla de carbono FACT y frenos de disco. Ideal para iniciarse en ruta.', 36000, 'Bicicletas', '/productos/allez-sport.jpg'],
+        ['Casco S-Works Evade 3', 'Casco aerodinámico de ruta con tecnología MIPS y ventilación mejorada.', 7990, 'Cascos', '/productos/casco-s-works-evade-3.jpg'],
+        ['Jersey de Ciclismo Manga Larga', 'Tela transpirable de secado rápido con tres bolsas traseras.', 1199, 'Ropa', $u . '1615387362883-bc09da7b4c0c' . $c],
+        ['Desviador Trasero 12V', 'Desviador trasero de 12 velocidades compatible con cassettes de hasta 51 dientes.', 2799, 'Componentes', $u . '1517263975512-e1e9172f466b' . $c],
+        ['Rueda de Aluminio 700c', 'Rin de aluminio de doble pared con maza sellada para bicicleta de ruta.', 3299, 'Componentes', $u . '1618762098304-38e6b03db348' . $c],
+        ['Cassette 12 Velocidades', 'Cassette de 10 a 51 dientes de acero endurecido.', 1999, 'Componentes', $u . '1525104325683-eb7d21279760' . $c],
+        ['Casco MET Codatronca', 'Casco aero de cola corta para triatlón y contrarreloj con visera magnética.', 7200, 'Cascos', '/productos/casco-met-codatronca.jpg'],
+        ['Ruedas de Carbono Superteam 50 mm', 'Juego de ruedas 700c de carbono T800 con perfil de 50 mm, compatibles con tubeless.', 11500, 'Componentes', '/productos/ruedas-carbono-superteam.jpg'],
+        ['Bib Short Red Bull - BORA - hansgrohe Replica', 'Bib short con gráficos oficiales del equipo, compresión media y badana Body Geometry.', 3500, 'Ropa', '/productos/bib-red-bull-bora.jpg']
     ];
     $stmt = $db->prepare('INSERT OR IGNORE INTO productos (id, nombre, descripcion, precio, categoria, imagen_url) VALUES (?, ?, ?, ?, ?, ?)');
     foreach ($iniciales as $i => $p) {
-        $stmt->execute([$i + 1, $p[0], $p[1], $p[2], $p[3], $p[4] . '?w=600&h=450&fit=crop']);
+        $stmt->execute([$i + 1, $p[0], $p[1], $p[2], $p[3], $p[4]]);
     }
 }
 

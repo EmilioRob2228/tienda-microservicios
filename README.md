@@ -43,7 +43,7 @@ Flujo de pago:  pagos -> pedidos (estado pagado) -> inventario (descuenta)
 - Detalle de producto con disponibilidad en tiempo real y reseñas.
 - Carrito de compras por usuario.
 - Cotización de envío por código postal.
-- Creación de pedido y simulación de pago (se rechazan pagos mayores a $50,000).
+- Creación de pedido y simulación de pago (se rechazan pagos mayores a $400,000).
 - Al aprobarse el pago se descuenta el inventario, se vacía el carrito, el pedido cambia a `pagado` y se genera la guía de rastreo.
 - Historial de pedidos con estado del pago, guía y estado del envío.
 
