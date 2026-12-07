@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-pagos
+  namespace: tienda
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-pagos
+  template:
+    metadata:
+      labels:
+        app: api-pagos
+    spec:
+      initContainers:
+        - name: esperar-db
+          image: postgres:16-alpine
+          command: ["sh", "-c", "until pg_isready -h db-pagos -p 5432; do sleep 2; done"]
+      containers:
+        - name: api-pagos
+          image: tienda-microservicios-api-pagos:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8007
+          env:
+            - name: DB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: tienda-config
+                  key: DB_URL_PAGOS
+            - name: DB_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: tienda-config
+                  key: DB_USER
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: tienda-secret
+                  key: DB_PASS
+            - name: PEDIDOS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: tienda-config
+                  key: PEDIDOS_URL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-pagos
+  namespace: tienda
+spec:
+  selector:
+    app: api-pagos
+  ports:
+    - port: 8007
+      targetPort: 8007

@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-usuarios
+  namespace: tienda
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-usuarios
+  template:
+    metadata:
+      labels:
+        app: api-usuarios
+    spec:
+      containers:
+        - name: api-usuarios
+          image: tienda-microservicios-api-usuarios:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8001
+          env:
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: tienda-secret
+                  key: JWT_SECRET
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-usuarios
+  namespace: tienda
+spec:
+  selector:
+    app: api-usuarios
+  ports:
+    - port: 8001
+      targetPort: 8001

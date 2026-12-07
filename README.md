@@ -1,6 +1,6 @@
 # Tienda Microservicios
 
-Plataforma de comercio electrónico basada en una arquitectura de microservicios multi-stack. Cada servicio está construido con una tecnología distinta, se ejecuta en su propio contenedor y se comunica con los demás mediante APIs REST dentro de la red interna de Docker `red-tienda`.
+Plataforma de comercio electrónico (BikeStore) basada en una arquitectura de microservicios multi-stack. Cada servicio está construido con una tecnología distinta, se ejecuta en su propio contenedor y se comunica con los demás mediante APIs REST dentro de la red interna de Docker `red-tienda`.
 
 ## Arquitectura
 
@@ -76,6 +76,8 @@ Flujo de pago:  pagos -> pedidos (estado pagado) -> inventario (descuenta)
 
 ## Instalación local
 
+### Opción 1: Docker Compose
+
 Requisitos: Docker (Docker Desktop u OrbStack).
 
 ```bash
@@ -92,9 +94,43 @@ Para detener los servicios:
 docker compose down
 ```
 
+### Opción 2: Kubernetes
+
+Requisitos: un clúster de Kubernetes local con `kubectl` (por ejemplo, el de OrbStack) que comparta las imágenes de Docker del equipo.
+
+```bash
+docker compose build
+kubectl apply -f k8s/
+kubectl get pods -n tienda
+```
+
+Abrir http://localhost:30080
+
+Comandos útiles:
+
+```bash
+kubectl get services -n tienda
+kubectl logs deployment/api-pedidos -n tienda
+kubectl scale deployment frontend-tienda --replicas=3 -n tienda
+kubectl rollout restart deployment api-pedidos -n tienda
+kubectl delete namespace tienda
+```
+
+#### Recursos en `k8s/`
+
+| Archivo | Recurso |
+|---|---|
+| 00-namespace.yaml | Namespace `tienda` |
+| 01-configmap.yaml | ConfigMap con URLs entre servicios y nombres de bases de datos |
+| 02-secret.yaml | Secret con la contraseña de la base de datos y la clave JWT |
+| 03-db-pedidos.yaml, 04-db-pagos.yaml | PostgreSQL con PersistentVolumeClaim, Deployment y Service |
+| 05-db-resenas.yaml | MongoDB con PersistentVolumeClaim, Deployment y Service |
+| 10 a 17 | Deployment y Service de cada microservicio |
+| 20-frontend-tienda.yaml | Frontend con 2 réplicas y Service NodePort en el puerto 30080 |
+
 ## Variables de entorno
 
-Definidas en `docker-compose.yml`.
+Definidas en `docker-compose.yml`. En Kubernetes se toman del ConfigMap `tienda-config` y del Secret `tienda-secret`.
 
 | Servicio | Variable | Uso |
 |---|---|---|
