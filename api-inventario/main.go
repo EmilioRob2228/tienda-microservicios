@@ -14,7 +14,7 @@ type Movimiento struct {
 }
 
 var (
-	inventario = map[int]int{1: 15, 2: 10, 3: 25, 4: 30, 5: 12, 6: 5, 7: 40, 8: 8}
+	inventario = map[int]int{1: 4, 2: 3, 3: 12, 4: 15, 5: 20, 6: 10, 7: 8, 8: 12, 9: 6, 10: 5, 11: 20}
 	mu         sync.Mutex
 )
 

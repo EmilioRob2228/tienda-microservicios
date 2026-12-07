@@ -2,7 +2,7 @@
   <div class="col-md-5">
     <div class="card">
       <div class="card-body">
-        <h4 class="card-title mb-3">{{ modoRegistro ? 'Crear cuenta' : 'Iniciar sesión' }}</h4>
+        <h2 class="titulo-pagina mb-4" style="font-size: 26px">{{ modoRegistro ? 'Crear cuenta' : 'Iniciar sesión' }}</h2>
 
         <form (ngSubmit)="enviar()">
           @if (modoRegistro) {

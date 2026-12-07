@@ -1,15 +1,15 @@
 @if (confirmado) {
   <div class="card text-center">
     <div class="card-body">
-      <h3 class="text-success">¡Pago aprobado!</h3>
+      <h2 class="titulo-pagina">¡Pago aprobado!</h2>
       <p>Pedido #{{ confirmado.id }} por <strong>{{ confirmado.total | currency: 'MXN' : 'symbol-narrow' }}</strong></p>
-      <p>Estado: <span class="badge bg-success">{{ confirmado.estado }}</span></p>
+      <p>Estado: <span class="badge bg-dark">{{ confirmado.estado }}</span></p>
       <p>Guía de rastreo: <strong>{{ confirmado.guia }}</strong></p>
       <a class="btn btn-primary" routerLink="/pedidos">Ver mis pedidos</a>
     </div>
   </div>
 } @else {
-  <h3 class="mb-3">Carrito</h3>
+  <h1 class="titulo-pagina mb-4">Carrito</h1>
 
   @if (carrito.items.length === 0) {
     <div class="card">
@@ -37,7 +37,7 @@
           </tbody>
         </table>
         <div class="d-flex justify-content-between align-items-center">
-          <button class="btn btn-outline-danger btn-sm" (click)="vaciar()">Vaciar carrito</button>
+          <button class="btn btn-outline-dark btn-sm" (click)="vaciar()">Vaciar carrito</button>
           <span class="fs-5">Subtotal: <strong>{{ carrito.total | currency: 'MXN' : 'symbol-narrow' }}</strong></span>
         </div>
       </div>
