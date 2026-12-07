@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-pedidos
+  namespace: tienda
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-pedidos
+  template:
+    metadata:
+      labels:
+        app: api-pedidos
+    spec:
+      initContainers:
+        - name: esperar-db
+          image: postgres:16-alpine
+          command: ["sh", "-c", "until pg_isready -h db-pedidos -p 5432; do sleep 2; done"]
+      containers:
+        - name: api-pedidos
+          image: tienda-microservicios-api-pedidos:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8006
+          env:
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: tienda-config
+                  key: DB_HOST_PEDIDOS
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: tienda-config
+                  key: DB_NAME_PEDIDOS
+            - name: DB_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: tienda-config
+                  key: DB_USER
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: tienda-secret
+                  key: DB_PASS
+            - name: INVENTARIO_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: tienda-config
+                  key: INVENTARIO_URL
+            - name: CARRITO_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: tienda-config
+                  key: CARRITO_URL
+            - name: ENVIOS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: tienda-config
+                  key: ENVIOS_URL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-pedidos
+  namespace: tienda
+spec:
+  selector:
+    app: api-pedidos
+  ports:
+    - port: 8006
+      targetPort: 8006

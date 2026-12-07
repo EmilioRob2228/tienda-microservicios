@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-pedidos-data
+  namespace: tienda
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db-pedidos
+  namespace: tienda
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: db-pedidos
+  template:
+    metadata:
+      labels:
+        app: db-pedidos
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: pedidos_db
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: tienda-config
+                  key: DB_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: tienda-secret
+                  key: DB_PASS
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "tienda", "-d", "pedidos_db"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: datos
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: datos
+          persistentVolumeClaim:
+            claimName: db-pedidos-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db-pedidos
+  namespace: tienda
+spec:
+  selector:
+    app: db-pedidos
+  ports:
+    - port: 5432
+      targetPort: 5432

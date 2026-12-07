@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tienda-config
+  namespace: tienda
+data:
+  DB_USER: tienda
+  DB_NAME_PEDIDOS: pedidos_db
+  DB_NAME_PAGOS: pagos_db
+  DB_HOST_PEDIDOS: db-pedidos
+  DB_URL_PAGOS: jdbc:postgresql://db-pagos:5432/pagos_db
+  MONGO_URL: mongodb://db-resenas:27017
+  INVENTARIO_URL: http://api-inventario:8004
+  CARRITO_URL: http://api-carrito:8005
+  ENVIOS_URL: http://api-envios:8003
+  PEDIDOS_URL: http://api-pedidos:8006
